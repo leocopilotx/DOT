@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI Evaluator UI</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0b0f14;
+            --surface: #0f151c;
+            --surface-soft: #0d1319;
+            --border: #24303b;
+            --text: #e8eef5;
+            --muted: #94a5b6;
+            --accent: #2ea66f;
+            --accent-soft: rgba(46, 166, 111, 0.14);
+            --danger: #ef5350;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #2a3643 var(--surface-soft);
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface-soft);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2a3643;
+            border-radius: 999px;
+            border: 2px solid var(--surface-soft);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #344353;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 32px auto 48px;
+            padding: 0 24px;
+            display: grid;
+            gap: 24px;
+        }
+
+        .header {
+            display: grid;
+            gap: 8px;
+        }
+
+        .badge {
+            width: fit-content;
+            border: 1px solid #2f5d46;
+            background: var(--accent-soft);
+            color: #bde8d2;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.85rem;
+            font-weight: 650;
+            letter-spacing: -0.01em;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.45;
+            max-width: 760px;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--muted);
+            padding: 7px 11px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+
+        .tab-btn:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .tab-btn.active {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--border);
+        }
+
+        .tab {
+            display: none;
+            gap: 24px;
+        }
+
+        .tab.active {
+            display: grid;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 1.06rem;
+            font-weight: 620;
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+            padding: 14px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .card-head {
+            display: grid;
+            gap: 4px;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 0.98rem;
+            font-weight: 620;
+        }
+
+        .card-desc {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.88rem;
+            line-height: 1.4;
+        }
+
+        .stack {
+            display: grid;
+            gap: 14px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .field {
+            display: grid;
+            gap: 6px;
+        }
+
+        .field.span-2 {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        input,
+        textarea,
+        button {
+            font: inherit;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            border: 1px solid #2d3a47;
+            border-radius: 10px;
+            background: var(--surface-soft);
+            color: var(--text);
+            padding: 10px 12px;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #738497;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        button {
+            border: 1px solid #2f825a;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #effff6;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button.secondary {
+            background: #15202a;
+            border-color: #334352;
+            color: #cad5df;
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        .status {
+            min-height: 20px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .status.error {
+            color: var(--danger);
+        }
+
+        .result,
+        .book-item,
+        .search-item,
+        .chat-message,
+        .sys-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #0e141b;
+            padding: 10px;
+        }
+
+        .result {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .meta {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 20px;
+        }
+
+        .chat-thread {
+            min-height: 180px;
+            max-height: 360px;
+            overflow-y: auto;
+            display: grid;
+            gap: 10px;
+            align-content: start;
+        }
+
+        .chat-message.user {
+            border-color: #2f5d46;
+            background: var(--accent-soft);
+        }
+
+        .chat-role {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .search-controls {
+            display: flex;
+            gap: 12px;
+            align-items: end;
+            flex-wrap: nowrap;
+        }
+
+        .search-query {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .search-topk {
+            flex: 0 0 96px;
+        }
+
+        .search-action {
+            flex: 0 0 auto;
+            display: grid;
+        }
+
+        .hint {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .examples {
+            margin: 0;
+            padding-left: 18px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .mode-badge {
+            width: fit-content;
+            border: 1px solid #2f5d46;
+            background: var(--accent-soft);
+            color: #bde8d2;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .system-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .sys-value {
+            margin-top: 6px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 860px) {
+            .grid-2,
+            .system-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-controls {
+                flex-wrap: wrap;
+            }
+
+            .search-topk {
+                flex: 0 0 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="header">
+            <div class="badge">Evaluator Dashboard</div>
+            <h1>FastAPI Technical Test UI</h1>
+            <p class="subtitle">Fastest way to evaluate Books, Chatbot, Semantic Search, and System operations from one page.</p>
+        </header>
+
+        <div class="tabs" role="tablist" aria-label="Feature tabs">
+            <button class="tab-btn active" data-tab="books" type="button">Books</button>
+            <button class="tab-btn" data-tab="chatbot" type="button">Chatbot</button>
+            <button class="tab-btn" data-tab="search" type="button">Search</button>
+            <button class="tab-btn" data-tab="system" type="button">System</button>
+        </div>
+
+        <section id="tab-books" class="tab active">
+            <h2 class="section-title">Books</h2>
+
+            <div class="card">
+                <div class="card-head">
+                    <h3 class="card-title">Create Book</h3>
+                    <p class="card-desc">Add a book record with required schema fields.</p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="book-title">Title</label>
+                        <input id="book-title" type="text" placeholder="Clean Architecture">
+                    </div>
+                    <div class="field">
+                        <label for="book-author">Author</label>
+                        <input id="book-author" type="text" placeholder="Robert C. Martin">
+                    </div>
+                    <div class="field">
+                        <label for="book-date">Publication Date</label>
+                        <input id="book-date" type="date">
+                    </div>
+                    <div class="field span-2">
+                        <label for="book-summary">Summary</label>
+                        <textarea id="book-summary" placeholder="Software architecture principles"></textarea>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button id="btn-create-book" type="button">Create Book</button>
+                    <button id="btn-load-books" type="button" class="secondary">List All Books</button>
+                </div>
+                <div id="books-status" class="status" aria-live="polite"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h3 class="card-title">Search and List</h3>
+                    <p class="card-desc">Filter books by title or author, then inspect returned records.</p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="books-filter-title">Filter by Title</label>
+                        <input id="books-filter-title" type="text" placeholder="hobbit">
+                    </div>
+                    <div class="field">
+                        <label for="books-filter-author">Filter by Author</label>
+                        <input id="books-filter-author" type="text" placeholder="tolkien">
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button id="btn-search-books" type="button" class="secondary">Search Books</button>
+                </div>
+
+                <div id="books-list" class="list">
+                    <div class="result empty">No books loaded yet.</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-chatbot" class="tab">
+            <h2 class="section-title">Chatbot</h2>
+            <div class="card">
+                <div id="chat-thread" class="result chat-thread">
+                    <div class="chat-message assistant">
+                        <span class="chat-role">Assistant</span>
+                        Ask a Python question below. The latest answers will appear here.
+                    </div>
+                </div>
+                <div id="chat-status" class="status" aria-live="polite"></div>
+                <div class="field">
+                    <label for="chat-question">Question</label>
+                    <textarea id="chat-question" placeholder="How to create a list in Python?"></textarea>
+                </div>
+                <div class="actions">
+                    <button id="btn-send-chat" type="button">Send</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-search" class="tab">
+            <h2 class="section-title">Search</h2>
+            <div class="card stack">
+                <div class="search-controls">
+                    <div class="field search-query">
+                        <label for="search-query">Query</label>
+                        <input id="search-query" type="text" placeholder="machine learning basics">
+                    </div>
+                    <div class="field search-topk">
+                        <label for="search-topk">Top K</label>
+                        <input id="search-topk" type="number" min="1" max="20" value="3">
+                    </div>
+                    <div class="search-action">
+                        <button id="btn-search" type="button">Search</button>
+                    </div>
+                </div>
+
+                <p class="hint">This search uses semantic similarity (meaning-based), not exact keyword matching.</p>
+                <ul class="examples">
+                    <li>introduction to machine learning</li>
+                    <li>AI fundamentals</li>
+                    <li>how models learn from data</li>
+                </ul>
+
+                <span id="search-mode" class="mode-badge">Semantic Mode ✓</span>
+                <div id="search-status" class="status" aria-live="polite"></div>
+                <div id="search-results" class="list"></div>
+            </div>
+        </section>
+
+        <section id="tab-system" class="tab">
+            <h2 class="section-title">System</h2>
+            <div class="stack">
+                <div class="actions">
+                    <button id="btn-health" type="button">Health Check</button>
+                    <button id="btn-rebuild-index" type="button" class="secondary">Rebuild Index</button>
+                    <button id="btn-refresh-system" type="button" class="secondary">Refresh Status</button>
+                </div>
+
+                <div id="system-status" class="status" aria-live="polite"></div>
+
+                <div class="system-grid">
+                    <div class="sys-card">
+                        <div>API Status</div>
+                        <div id="api-status" class="sys-value">Unknown</div>
+                    </div>
+                    <div class="sys-card">
+                        <div>Index Status</div>
+                        <div id="index-status" class="sys-value">Unknown</div>
+                    </div>
+                    <div class="sys-card">
+                        <div>Search Mode</div>
+                        <div id="mode-status" class="sys-value">Unknown</div>
+                    </div>
+                </div>
+
+                <div id="system-result" class="result">System diagnostics will appear here.</div>
+            </div>
+        </section>
+    </main>
+
+    <script src="./script.js"></script>
+</body>
+</html>

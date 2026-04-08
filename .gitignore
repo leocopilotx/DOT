@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Local configuration
+.env
+
+# SQLite and vector artifacts
+*.db
+*.sqlite3
+vector_store/*
+!vector_store/.gitkeep
+
+# OS/editor
+.DS_Store
+.vscode/

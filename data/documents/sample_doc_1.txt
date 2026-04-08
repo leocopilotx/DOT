@@ -1,0 +1,1 @@
+This is sample document one. It will be used to validate embedding and FAISS indexing flow.

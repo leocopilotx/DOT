@@ -1,0 +1,1 @@
+This is sample document two. It contains additional context for semantic search test scenarios.
